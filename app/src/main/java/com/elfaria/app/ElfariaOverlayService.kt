@@ -11,9 +11,7 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import android.graphics.PixelFormat
 import android.os.Build
-import android.os.Handler
 import android.os.IBinder
-import android.os.Looper
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -25,8 +23,6 @@ import android.widget.TextView
 import android.widget.Toast
 import java.io.File
 import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.sin
 
 class ElfariaOverlayService : Service() {
 
@@ -49,85 +45,6 @@ class ElfariaOverlayService : Service() {
     private var overlayView: View? = null
     private var layoutParams: WindowManager.LayoutParams? = null
 
-    private val animHandler = Handler(Looper.getMainLooper())
-    private var phase = 0.0
-    private var vx = 6
-    private var isDragging = false
-
-    private val shimeji3DRunnable = object : Runnable {
-        override fun run() {
-            val view = overlayView
-            val params = layoutParams
-            if (view != null && params != null && !isDragging) {
-                val density = resources.displayMetrics.density
-                val metrics = resources.displayMetrics
-                val maxX = (metrics.widthPixels - (150 * density).toInt()).coerceAtLeast(20)
-
-                phase += 0.22
-                val wave = sin(phase)
-                val depthWave = cos(phase * 0.75)
-
-                params.x += vx
-                if (params.x <= 0) {
-                    params.x = 0
-                    vx = abs(vx)
-                } else if (params.x >= maxX) {
-                    params.x = maxX
-                    vx = -abs(vx)
-                }
-
-                val baseY = (200 * density).toInt()
-                params.y = (baseY + (wave * 18 * density).toInt()).coerceAtLeast(40)
-
-                try {
-                    windowManager.updateViewLayout(view, params)
-                } catch (_: Exception) {
-                }
-
-                val charView = view.findViewById<ImageView>(R.id.ivElfariaCharacter)
-                val ringBack = view.findViewById<View>(R.id.ring3DBack)
-                val shadowFloor = view.findViewById<View>(R.id.shadow3DFloor)
-
-                val facingTilt = if (vx >= 0) 16f else -16f
-                val rotY = (facingTilt + wave * 22.0).toFloat()
-                val rotX = (depthWave * 12.0).toFloat()
-                val scale = 1.0f + (depthWave * 0.05).toFloat()
-
-                charView?.apply {
-                    cameraDistance = 15000f * density
-                    animate()
-                        .rotationY(rotY)
-                        .rotationX(rotX)
-                        .scaleX(scale)
-                        .scaleY(scale)
-                        .setDuration(110)
-                        .start()
-                }
-
-                ringBack?.apply {
-                    cameraDistance = 15000f * density
-                    animate()
-                        .rotation(phase.toFloat() * 20f)
-                        .rotationY(-rotY * 0.65f)
-                        .scaleX(1.06f + (wave * 0.08).toFloat())
-                        .scaleY(1.06f + (wave * 0.08).toFloat())
-                        .setDuration(110)
-                        .start()
-                }
-
-                shadowFloor?.apply {
-                    val shadowScale = (1.0 - (wave * 0.16)).toFloat().coerceIn(0.75f, 1.2f)
-                    animate()
-                        .scaleX(shadowScale)
-                        .translationX(-rotY * 0.4f)
-                        .setDuration(110)
-                        .start()
-                }
-            }
-            animHandler.postDelayed(this, 110)
-        }
-    }
-
     private fun nextLine(): String {
         val text = dialogueLines[lineIndex % dialogueLines.size]
         lineIndex = (lineIndex + 1) % dialogueLines.size
@@ -145,7 +62,6 @@ class ElfariaOverlayService : Service() {
         createNotificationChannel()
         startForeground(notifId, buildNotification())
         showOverlay()
-        animHandler.post(shimeji3DRunnable)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -158,7 +74,6 @@ class ElfariaOverlayService : Service() {
     }
 
     override fun onDestroy() {
-        animHandler.removeCallbacks(shimeji3DRunnable)
         removeOverlay()
         super.onDestroy()
     }
@@ -168,7 +83,7 @@ class ElfariaOverlayService : Service() {
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             val channel = NotificationChannel(
                 channelId,
-                "Elfaria Shimeji 3D",
+                "Elfaria Suzuvchi Yordamchi",
                 NotificationManager.IMPORTANCE_LOW
             )
             nm.createNotificationChannel(channel)
@@ -183,7 +98,7 @@ class ElfariaOverlayService : Service() {
             Notification.Builder(this)
         }
         return builder
-            .setContentTitle("Elfaria 3D Shimeji faol")
+            .setContentTitle("Elfaria faol")
             .setContentText(store.getLastMessage())
             .setSmallIcon(R.drawable.elfaria_character)
             .build()
@@ -220,39 +135,39 @@ class ElfariaOverlayService : Service() {
         var initialTouchY = 0f
 
         val charView = view.findViewById<ImageView>(R.id.ivElfariaCharacter)
-        charView?.setOnTouchListener { v, event ->
-            val density = resources.displayMetrics.density
-            v.cameraDistance = 15000f * density
+        charView?.apply {
+            rotationX = 0f
+            rotationY = 0f
+            rotation = 0f
+            translationX = 0f
+            translationY = 0f
+            scaleX = 1f
+            scaleY = 1f
+        }
+
+        charView?.setOnTouchListener { _, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    isDragging = true
                     initialX = params.x
                     initialY = params.y
                     initialTouchX = event.rawX
                     initialTouchY = event.rawY
-                    v.animate().rotationY(360f).scaleX(1.12f).scaleY(1.12f).setDuration(350).start()
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    val dx = event.rawX - initialTouchX
-                    val dy = event.rawY - initialTouchY
-                    params.x = initialX + dx.toInt()
-                    params.y = initialY + dy.toInt()
-                    v.rotationY = (dx / 4f).coerceIn(-40f, 40f)
-                    v.rotationX = (-dy / 5f).coerceIn(-25f, 25f)
+                    val dx = (event.rawX - initialTouchX).toInt()
+                    val dy = (event.rawY - initialTouchY).toInt()
+                    params.x = initialX + dx
+                    params.y = initialY + dy
                     try {
                         windowManager.updateViewLayout(view, params)
                     } catch (_: Exception) {
                     }
                     true
                 }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    isDragging = false
+                MotionEvent.ACTION_UP -> {
                     val movedX = abs(event.rawX - initialTouchX)
                     val movedY = abs(event.rawY - initialTouchY)
-                    v.rotationY = 0f
-                    v.rotationX = 0f
-                    v.animate().scaleX(1f).scaleY(1f).setDuration(180).start()
                     if (movedX < 8f && movedY < 8f) {
                         nextLine()
                         bindOverlayViews()
