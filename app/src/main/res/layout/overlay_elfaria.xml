@@ -89,7 +89,7 @@
             android:minWidth="0dp"
             android:paddingStart="7dp"
             android:paddingEnd="7dp"
-            android:text="UZ->EN"
+            android:text="Saqlash"
             android:textAllCaps="false"
             android:textSize="10.5sp" />
 
@@ -106,14 +106,43 @@
             android:textSize="10.5sp" />
     </LinearLayout>
 
-    <ImageView
-        android:id="@+id/ivElfariaCharacter"
-        android:layout_width="112dp"
-        android:layout_height="152dp"
+    <!-- 3D Chuqurlik Sahna -->
+    <FrameLayout
+        android:id="@+id/stage3D"
+        android:layout_width="136dp"
+        android:layout_height="174dp"
         android:layout_marginTop="6dp"
-        android:contentDescription="Elfaria anime qiz"
-        android:scaleType="fitCenter"
-        android:src="@drawable/elfaria_character" />
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <!-- 3D Orqa Nur -->
+        <View
+            android:id="@+id/ring3DBack"
+            android:layout_width="112dp"
+            android:layout_height="112dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bubble_bg"
+            android:alpha="0.35" />
+
+        <!-- 3D Pol Soyasi -->
+        <View
+            android:id="@+id/shadow3DFloor"
+            android:layout_width="84dp"
+            android:layout_height="16dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="4dp"
+            android:background="#66000000" />
+
+        <!-- Elfaria Personaji -->
+        <ImageView
+            android:id="@+id/ivElfariaCharacter"
+            android:layout_width="116dp"
+            android:layout_height="156dp"
+            android:layout_gravity="top|center_horizontal"
+            android:contentDescription="Elfaria 3D anime qiz"
+            android:scaleType="fitCenter"
+            android:src="@drawable/elfaria_character" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tvElfariaOutfitTag"
