@@ -5,12 +5,15 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -24,13 +27,10 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var store: ElfariaStateStore
     private lateinit var tvStatusSummary: TextView
-    private lateinit var etTranslateInput: EditText
-    private lateinit var btnSwitchLang: Button
-    private lateinit var tvTranslationOutput: TextView
     private lateinit var etCommand: EditText
-    private lateinit var tvConsoleLog: TextView
-
-    private var lastTranslatedText: String = ""
+    private lateinit var tvActivePreview: TextView
+    private lateinit var linksContainer: LinearLayout
+    private lateinit var notesContainer: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,22 +39,17 @@ class MainActivity : AppCompatActivity() {
         store = ElfariaStateStore(this)
 
         tvStatusSummary = findViewById(R.id.tvStatusSummary)
-        etTranslateInput = findViewById(R.id.etTranslateInput)
-        btnSwitchLang = findViewById(R.id.btnSwitchLang)
-        tvTranslationOutput = findViewById(R.id.tvTranslationOutput)
         etCommand = findViewById(R.id.etCommand)
-        tvConsoleLog = findViewById(R.id.tvConsoleLog)
+        tvActivePreview = findViewById(R.id.tvActivePreview)
+        linksContainer = findViewById(R.id.linksContainer)
+        notesContainer = findViewById(R.id.notesContainer)
 
         val btnStartOverlay: Button = findViewById(R.id.btnStartOverlay)
         val btnFeed: Button = findViewById(R.id.btnFeed)
         val btnChangeOutfit: Button = findViewById(R.id.btnChangeOutfit)
         val btnCheckGallery: Button = findViewById(R.id.btnCheckGallery)
-        val btnTranslateNow: Button = findViewById(R.id.btnTranslateNow)
-        val btnTranslateClipboard: Button = findViewById(R.id.btnTranslateClipboard)
-        val btnCopyResult: Button = findViewById(R.id.btnCopyResult)
         val btnSaveLink: Button = findViewById(R.id.btnSaveLink)
         val btnRunCommand: Button = findViewById(R.id.btnRunCommand)
-        val btnCopyLatestNote: Button = findViewById(R.id.btnCopyLatestNote)
 
         btnStartOverlay.setOnClickListener {
             ensureOverlayAndStart()
@@ -79,52 +74,6 @@ class MainActivity : AppCompatActivity() {
             openGalleryPicker()
         }
 
-        btnSwitchLang.setOnClickListener {
-            val mode = store.cycleLangMode()
-            btnSwitchLang.text = "Til: $mode"
-            val reply = "Tarjima yo'nalishi $mode etib o'zgartirildi."
-            toast(reply)
-            refreshUI(reply)
-            notifyOverlay()
-        }
-
-        btnTranslateNow.setOnClickListener {
-            val text = etTranslateInput.text.toString().trim()
-            if (text.isEmpty()) {
-                toast("Avval tarjima qilinadigan matn kiriting.")
-                return@setOnClickListener
-            }
-            val mode = store.getLangMode()
-            val translated = store.translateOffline(text, mode)
-            lastTranslatedText = translated
-            tvTranslationOutput.text = "[$mode]\n$translated"
-            store.setLastMessage("[$mode] $translated")
-            refreshUI("Matn tarjima qilindi ($mode).")
-            notifyOverlay()
-        }
-
-        btnTranslateClipboard.setOnClickListener {
-            val clipText = readClipboardText()
-            if (clipText.isBlank()) {
-                toast("Buferda nusxalangan matn topilmadi.")
-                return@setOnClickListener
-            }
-            etTranslateInput.setText(clipText)
-            val mode = store.getLangMode()
-            val translated = store.translateOffline(clipText, mode)
-            lastTranslatedText = translated
-            tvTranslationOutput.text = "[$mode] Buferdan:\n$translated"
-            store.setLastMessage("[$mode] $translated")
-            refreshUI("Buferdagi matn tarjima qilindi.")
-            notifyOverlay()
-        }
-
-        btnCopyResult.setOnClickListener {
-            val toCopy = if (lastTranslatedText.isNotBlank()) lastTranslatedText else store.getLastMessage()
-            copyToClipboard("Elfaria Tarjima", toCopy)
-            toast("Natija buferga nusxalandi.")
-        }
-
         btnSaveLink.setOnClickListener {
             val raw = etCommand.text.toString().trim()
             if (raw.isEmpty()) {
@@ -141,7 +90,7 @@ class MainActivity : AppCompatActivity() {
         btnRunCommand.setOnClickListener {
             val raw = etCommand.text.toString().trim()
             if (raw.isEmpty()) {
-                toast("Kunlik yozuv yoki buyruq kiriting.")
+                toast("Saqlash uchun yozuv kiriting.")
                 return@setOnClickListener
             }
             val res = store.runCommand(raw)
@@ -149,14 +98,6 @@ class MainActivity : AppCompatActivity() {
             toast(res)
             refreshUI(res)
             notifyOverlay()
-        }
-
-        btnCopyLatestNote.setOnClickListener {
-            val latestLink = store.getLinks().firstOrNull()
-            val latestNote = store.getNotes().firstOrNull()
-            val chosen = latestNote ?: latestLink ?: store.getLastMessage()
-            copyToClipboard("Elfaria Yozuv", chosen)
-            toast("Oxirgi yozuv buferga nusxalandi.")
         }
 
         refreshUI()
@@ -199,14 +140,10 @@ class MainActivity : AppCompatActivity() {
                 val savedPath = saveUriToInternalAvatar(uri)
                 if (savedPath != null) {
                     store.setAvatarPath(savedPath)
-                    val msg = "Elfaria uchun haqiqiy rasm muvaffaqiyatli o'rnatildi!"
+                    val msg = "Elfaria 3D uchun haqiqiy rasm saqlandi!"
                     toast(msg)
                     refreshUI(msg)
                     notifyOverlay()
-                } else {
-                    val msg = store.addNote("Galereya rasmiga havola: $uri")
-                    toast("Rasm saqlandi.")
-                    refreshUI(msg)
                 }
             }
         }
@@ -254,7 +191,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             startService(intent)
         }
-        val msg = "Elfaria ekran ustiga chiqarildi! Sizga hamrohlik qilishga tayyor."
+        val msg = "Elfaria 3D ekran ustiga chiqarildi! Sizga hamrohlik qilishga tayyor."
         store.setLastMessage(msg)
         refreshUI(msg)
     }
@@ -270,46 +207,60 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun copyToClipboard(label: String, text: String) {
+    private fun recallItem(itemText: String) {
+        val cleanValue = itemText.replace(Regex("^\\[[^\\]]+\\]\\s*"), "")
+        etCommand.setText(cleanValue)
+        tvActivePreview.text = "Qayta olindi:\n$cleanValue"
         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText(label, text))
+        cm.setPrimaryClip(ClipData.newPlainText("Elfaria Yozuv", cleanValue))
+        toast("Yozuv qayta olindi va nusxalandi")
     }
 
-    private fun readClipboardText(): String {
-        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val clip = cm.primaryClip ?: return ""
-        if (clip.itemCount == 0) return ""
-        return clip.getItemAt(0).coerceToText(this)?.toString()?.trim() ?: ""
+    private fun populateList(container: LinearLayout, items: List<String>) {
+        container.removeAllViews()
+        val density = resources.displayMetrics.density
+        val padH = (12 * density).toInt()
+        val padV = (10 * density).toInt()
+        val gap = (8 * density).toInt()
+
+        items.take(12).forEach { entry ->
+            val btn = TextView(this).apply {
+                text = entry
+                setTextColor(Color.parseColor("#E6EEFF"))
+                textSize = 13f
+                setBackgroundColor(Color.parseColor("#101627"))
+                setPadding(padH, padV, padH, padV)
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    bottomMargin = gap
+                }
+                setOnClickListener {
+                    recallItem(entry)
+                }
+            }
+            container.addView(btn)
+        }
     }
 
     private fun refreshUI(latestEvent: String? = null) {
-        val mode = store.getLangMode()
-        btnSwitchLang.text = "Til: $mode"
-
         val avatarStatus = if (store.getAvatarPath().isNotBlank() && File(store.getAvatarPath()).exists()) {
             "Haqiqiy rasm ulangan"
         } else {
-            "Standart anime ko'rinish"
+            "Standart 3D obraz"
         }
 
         tvStatusSummary.text =
             "Holat: ${store.emotionEmoji()} ${store.getMood()} | Quvvat: ${store.getHunger()}%\n" +
-            "Libos: ${store.getCurrentOutfit()} | Tarjima: $mode\n" +
-            "Tasvir: $avatarStatus"
+            "Libos: ${store.getCurrentOutfit()} | Tasvir: $avatarStatus"
 
-        val recentLinks = store.getLinks().take(3)
-        val recentNotes = store.getNotes().take(4)
-
-        val sb = StringBuilder()
         if (!latestEvent.isNullOrBlank()) {
-            sb.append("Xabar: $latestEvent\n\n")
+            tvActivePreview.text = latestEvent
         }
-        sb.append("Saqlangan havolalar:\n")
-        recentLinks.forEach { sb.append("• $it\n") }
-        sb.append("\nKunlik yozuvlar:\n")
-        recentNotes.forEach { sb.append("• $it\n") }
 
-        tvConsoleLog.text = sb.toString().trim()
+        populateList(linksContainer, store.getLinks())
+        populateList(notesContainer, store.getNotes())
     }
 
     private fun toast(msg: String) {

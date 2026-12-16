@@ -24,6 +24,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import java.io.File
+import kotlin.math.abs
+import kotlin.math.sin
 
 class ElfariaOverlayService : Service() {
 
@@ -36,21 +38,32 @@ class ElfariaOverlayService : Service() {
     private var layoutParams: WindowManager.LayoutParams? = null
 
     private val animHandler = Handler(Looper.getMainLooper())
-    private var animTick = 0
+    private var phase = 0.0
 
-    private val breatheRunnable = object : Runnable {
+    private val motion3DRunnable = object : Runnable {
         override fun run() {
             overlayView?.let { root ->
                 val charView = root.findViewById<ImageView>(R.id.ivElfariaCharacter)
-                animTick++
-                val scale = if (animTick % 2 == 0) 1.025f else 0.99f
-                charView?.animate()
-                    ?.scaleX(scale)
-                    ?.scaleY(scale)
-                    ?.setDuration(750)
-                    ?.start()
+                charView?.let { img ->
+                    val density = resources.displayMetrics.density
+                    img.cameraDistance = 12000f * density
+                    phase += 0.28
+                    val rotY = (sin(phase) * 14.0).toFloat()
+                    val rotX = (sin(phase * 0.5) * 6.0).toFloat()
+                    val floatY = (sin(phase) * 7.0 * density).toFloat()
+                    val scale = 1.0f + (sin(phase) * 0.03).toFloat()
+
+                    img.animate()
+                        .rotationY(rotY)
+                        .rotationX(rotX)
+                        .translationY(floatY)
+                        .scaleX(scale)
+                        .scaleY(scale)
+                        .setDuration(140)
+                        .start()
+                }
             }
-            animHandler.postDelayed(this, 1500)
+            animHandler.postDelayed(this, 140)
         }
     }
 
@@ -63,7 +76,7 @@ class ElfariaOverlayService : Service() {
         createNotificationChannel()
         startForeground(notifId, buildNotification())
         showOverlay()
-        animHandler.post(breatheRunnable)
+        animHandler.post(motion3DRunnable)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -75,7 +88,7 @@ class ElfariaOverlayService : Service() {
     }
 
     override fun onDestroy() {
-        animHandler.removeCallbacks(breatheRunnable)
+        animHandler.removeCallbacks(motion3DRunnable)
         removeOverlay()
         super.onDestroy()
     }
@@ -100,7 +113,7 @@ class ElfariaOverlayService : Service() {
             Notification.Builder(this)
         }
         return builder
-            .setContentTitle("Elfaria faol")
+            .setContentTitle("Elfaria 3D faol")
             .setContentText("Sizga ekran ustida hamrohlik qilmoqda")
             .setSmallIcon(R.drawable.elfaria_character)
             .build()
@@ -137,18 +150,25 @@ class ElfariaOverlayService : Service() {
         var initialTouchY = 0f
 
         val charView = view.findViewById<ImageView>(R.id.ivElfariaCharacter)
-        charView?.setOnTouchListener { _, event ->
+        charView?.setOnTouchListener { v, event ->
+            val density = resources.displayMetrics.density
+            v.cameraDistance = 12000f * density
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
                     initialX = params.x
                     initialY = params.y
                     initialTouchX = event.rawX
                     initialTouchY = event.rawY
+                    v.animate().rotationY(18f).rotationX(-8f).scaleX(1.08f).scaleY(1.08f).setDuration(120).start()
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    params.x = initialX + (event.rawX - initialTouchX).toInt()
-                    params.y = initialY + (event.rawY - initialTouchY).toInt()
+                    val dx = event.rawX - initialTouchX
+                    val dy = event.rawY - initialTouchY
+                    params.x = initialX + dx.toInt()
+                    params.y = initialY + dy.toInt()
+                    v.rotationY = (dx / 6f).coerceIn(-28f, 28f)
+                    v.rotationX = (-dy / 8f).coerceIn(-18f, 18f)
                     try {
                         windowManager.updateViewLayout(view, params)
                     } catch (_: Exception) {
@@ -156,9 +176,10 @@ class ElfariaOverlayService : Service() {
                     true
                 }
                 MotionEvent.ACTION_UP -> {
-                    val dx = kotlin.math.abs(event.rawX - initialTouchX)
-                    val dy = kotlin.math.abs(event.rawY - initialTouchY)
-                    if (dx < 8f && dy < 8f) {
+                    val movedX = abs(event.rawX - initialTouchX)
+                    val movedY = abs(event.rawY - initialTouchY)
+                    v.animate().rotationY(0f).rotationX(0f).scaleX(1f).scaleY(1f).setDuration(200).start()
+                    if (movedX < 8f && movedY < 8f) {
                         val greet = "Assalomu alaykum! Quvvat: ${store.getHunger()}%. Sizga qanday yordam bera olaman?"
                         store.setLastMessage(greet)
                         bindOverlayViews()
@@ -189,7 +210,7 @@ class ElfariaOverlayService : Service() {
 
         tvBubble?.text = store.getLastMessage()
         tvOutfit?.text = "${store.emotionEmoji()} ${store.getCurrentOutfit()}"
-        btnLang?.text = store.getLangMode()
+        btnLang?.text = "Saqlash"
 
         val avatarPath = store.getAvatarPath()
         if (avatarPath.isNotBlank() && File(avatarPath).exists()) {
@@ -211,16 +232,10 @@ class ElfariaOverlayService : Service() {
         }
 
         btnTranslate?.setOnClickListener {
-            val clip = readClipboard()
-            val source = if (clip.isNotBlank()) clip else (tvBubble?.text?.toString() ?: "")
-            val mode = store.getLangMode()
-            val translated = store.translateOffline(source, mode)
-            val resultText = "[$mode] $translated"
-            store.setLastMessage(resultText)
-            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText("Elfaria Tarjima", translated))
+            val target = readClipboard().ifBlank { tvBubble?.text?.toString().orEmpty() }
+            val result = store.runCommand(target)
             bindOverlayViews()
-            Toast.makeText(this, "Tarjima qilindi va nusxalandi", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, result, Toast.LENGTH_SHORT).show()
         }
 
         btnFeed?.setOnClickListener {
@@ -236,9 +251,10 @@ class ElfariaOverlayService : Service() {
         }
 
         btnLang?.setOnClickListener {
-            val nextMode = store.cycleLangMode()
+            val target = readClipboard().ifBlank { tvBubble?.text?.toString().orEmpty() }
+            val result = store.runCommand(target)
             bindOverlayViews()
-            Toast.makeText(this, "Til: $nextMode", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, result, Toast.LENGTH_SHORT).show()
         }
 
         btnHide?.setOnClickListener {
