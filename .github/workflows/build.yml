@@ -1,0 +1,33 @@
+name: Build Elfaria APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodni yuklab olish
+        uses: actions/checkout@v4
+
+      - name: JDK 17 sozlash
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Gradle sozlash
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: APK yig'ish
+        run: gradle assembleDebug
+
+      - name: Tayyor APK ni yuklashga chiqarish
+        uses: actions/upload-artifact@v4
+        with:
+          name: Elfaria-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
