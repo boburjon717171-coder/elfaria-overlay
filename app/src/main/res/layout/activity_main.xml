@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B1020"
+    android:background="#0F1320"
     android:padding="16dp">
 
     <LinearLayout
@@ -10,104 +10,305 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="ELFARIA — Shaxsiy Ekran Yordamchisi"
-            android:textColor="#9CE6FF"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvStatusSummary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Holat tayyorlanmoqda..."
-            android:textColor="#D8E6F8"
-            android:textSize="14sp" />
-
+        <!-- Sarlavha va Holat Kartochkasi -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal">
+            android:background="#181F33"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-            <Button
-                android:id="@+id/btnStartOverlay"
-                android:layout_width="0dp"
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Ekranga chiqarish" />
+                android:text="ELFARIA — Shaxsiy Yordamchi"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                android:textStyle="bold" />
 
-            <Button
-                android:id="@+id/btnFeed"
-                android:layout_width="0dp"
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:text="Ovqatlantirish" />
+                android:layout_marginTop="4dp"
+                android:text="Suzuvchi anime hamroh, tezkor nusxa, oflayn tarjima, havola va kunlik qaydlar"
+                android:textColor="#9FB0D5"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvStatusSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="#101626"
+                android:padding="12dp"
+                android:text="Yuklanmoqda..."
+                android:textColor="#E6EEFF"
+                android:textSize="13sp" />
         </LinearLayout>
 
+        <!-- Elfaria Boshqaruvi -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal">
+            android:layout_marginTop="14dp"
+            android:background="#181F33"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-            <Button
-                android:id="@+id/btnChangeOutfit"
-                android:layout_width="0dp"
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Kiyim almashtirish" />
+                android:text="Elfaria boshqaruvi"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
-            <Button
-                android:id="@+id/btnCheckGallery"
-                android:layout_width="0dp"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:text="Galereya ko'rish" />
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnStartOverlay"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="Ekranga chiqarish"
+                    android:textAllCaps="false"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnFeed"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:text="Quvvat berish"
+                    android:textAllCaps="false"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnChangeOutfit"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="Libos almashtirish"
+                    android:textAllCaps="false"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnCheckGallery"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:text="Rasm tanlash"
+                    android:textAllCaps="false"
+                    android:textSize="13sp" />
+            </LinearLayout>
         </LinearLayout>
 
-        <TextView
+        <!-- Tezkor Tarjima va Nusxa -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Ichki Buyruqlar Konsoli"
-            android:textColor="#F4C95D"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="14dp"
+            android:background="#181F33"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <EditText
-            android:id="@+id/etCommand"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:background="#151E36"
-            android:hint="Masalan: kiyim qo'sh: Qirollik libosi | ovqat | kayfiyat: xursand | saqla: G'oya"
-            android:padding="12dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#7F92B2" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tezkor tarjima va nusxa olish"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/btnRunCommand"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Buyruqni bajarish" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Matn kiriting yoki boshqa ilovadan nusxalab 'Buferdan tarjima' bosing"
+                android:textColor="#9FB0D5"
+                android:textSize="12.5sp" />
 
-        <TextView
-            android:id="@+id/tvConsoleLog"
+            <EditText
+                android:id="@+id/etTranslateInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="#101626"
+                android:hint="Tarjima qilinadigan matn..."
+                android:inputType="textMultiLine"
+                android:minHeight="48dp"
+                android:padding="12dp"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#6F80A6"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnSwitchLang"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="Til: UZ->EN"
+                    android:textAllCaps="false"
+                    android:textSize="12.5sp" />
+
+                <Button
+                    android:id="@+id/btnTranslateNow"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:text="Tarjima qilish"
+                    android:textAllCaps="false"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnTranslateClipboard"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="Buferdan tarjima"
+                    android:textAllCaps="false"
+                    android:textSize="12.5sp" />
+
+                <Button
+                    android:id="@+id/btnCopyResult"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:text="Natijani nusxalash"
+                    android:textAllCaps="false"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvTranslationOutput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="#101626"
+                android:padding="12dp"
+                android:text="Tarjima natijasi shu yerda chiqadi."
+                android:textColor="#CBE7FF"
+                android:textSize="13.5sp" />
+        </LinearLayout>
+
+        <!-- Havola va Kunlik Yozuvlar -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="#11192D"
-            android:padding="12dp"
-            android:text="Buyruqlar tarixi shu yerda ko'rinadi."
-            android:textColor="#B8D4F4"
-            android:textSize="13sp" />
+            android:layout_marginTop="14dp"
+            android:background="#181F33"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Havola va kunlik yozuvlar"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Ijtimoiy tarmoq havolasi yoki kunlik fikr/qaydni saqlang"
+                android:textColor="#9FB0D5"
+                android:textSize="12.5sp" />
+
+            <EditText
+                android:id="@+id/etCommand"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="#101626"
+                android:hint="Havola (https://...) yoki kunlik yozuv..."
+                android:inputType="textMultiLine"
+                android:minHeight="48dp"
+                android:padding="12dp"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#6F80A6"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnSaveLink"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="Havola saqlash"
+                    android:textAllCaps="false"
+                    android:textSize="12.5sp" />
+
+                <Button
+                    android:id="@+id/btnRunCommand"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:text="Kunlik yozuv saqlash"
+                    android:textAllCaps="false"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnCopyLatestNote"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:layout_marginTop="8dp"
+                android:text="Oxirgi yozuv / havolani nusxalash"
+                android:textAllCaps="false"
+                android:textSize="12.5sp" />
+
+            <TextView
+                android:id="@+id/tvConsoleLog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="#101626"
+                android:padding="12dp"
+                android:text="Saqlangan havolalar va kunlik yozuvlar shu yerda ko'rinadi."
+                android:textColor="#DCE6FF"
+                android:textSize="13sp" />
+        </LinearLayout>
 
     </LinearLayout>
 </ScrollView>

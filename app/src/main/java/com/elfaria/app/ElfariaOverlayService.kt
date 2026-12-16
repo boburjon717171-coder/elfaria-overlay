@@ -1,8 +1,5 @@
 package com.elfaria.app
 
-import android.animation.AnimatorSet
-import android.animation.ObjectAnimator
-import android.animation.ValueAnimator
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -11,6 +8,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
@@ -21,42 +19,38 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
-import kotlin.math.abs
+import android.widget.Toast
+import java.io.File
 
 class ElfariaOverlayService : Service() {
+
+    private val channelId = "elfaria_overlay_channel"
+    private val notifId = 2026
 
     private lateinit var windowManager: WindowManager
     private lateinit var store: ElfariaStateStore
     private var overlayView: View? = null
-    private var params: WindowManager.LayoutParams? = null
-    private var floatAnimator: ValueAnimator? = null
-    private var breathAnimatorSet: AnimatorSet? = null
+    private var layoutParams: WindowManager.LayoutParams? = null
 
-    private val handler = Handler(Looper.getMainLooper())
-    private var currentSourceText = "Assalomu alaykum! Bugun sizga qanday yordam bera olaman?"
+    private val animHandler = Handler(Looper.getMainLooper())
+    private var animTick = 0
 
-    private val idleTicker = object : Runnable {
+    private val breatheRunnable = object : Runnable {
         override fun run() {
-            val view = overlayView
-            val p = params
-            if (view != null && p != null && view.isAttachedToWindow) {
-                val tvBubble = view.findViewById<TextView>(R.id.tvBubbleText)
-                val clips = listOf(
-                    "Assalomu alaykum! Sizga qanday yordam bera olaman?",
-                    "Matnni nusxa olsangiz, darhol tarjima qilib beraman.",
-                    "Quvvatingiz: ${store.getHunger()}%. Men doim yoningizdaman!",
-                    "Bugun ${store.getLangMode()} rejimida tarjima qilishga tayyorman."
-                )
-                val nextMsg = clips.random()
-                currentSourceText = nextMsg
-                tvBubble.text = nextMsg
-                animateTalkBounce(view.findViewById(R.id.ivElfariaCharacter))
+            overlayView?.let { root ->
+                val charView = root.findViewById<ImageView>(R.id.ivElfariaCharacter)
+                animTick++
+                val scale = if (animTick % 2 == 0) 1.025f else 0.99f
+                charView?.animate()
+                    ?.scaleX(scale)
+                    ?.scaleY(scale)
+                    ?.setDuration(750)
+                    ?.start()
             }
-            handler.postDelayed(this, 14000L)
+            animHandler.postDelayed(this, 1500)
         }
     }
 
@@ -65,38 +59,51 @@ class ElfariaOverlayService : Service() {
     override fun onCreate() {
         super.onCreate()
         store = ElfariaStateStore(this)
-        windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
-        startForegroundNotification()
+        windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        createNotificationChannel()
+        startForeground(notifId, buildNotification())
         showOverlay()
-        handler.postDelayed(idleTicker, 14000L)
+        animHandler.post(breatheRunnable)
     }
 
-    private fun startForegroundNotification() {
-        val channelId = "elfaria_overlay_channel"
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (overlayView == null) {
+            showOverlay()
+        }
+        bindOverlayViews()
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        animHandler.removeCallbacks(breatheRunnable)
+        removeOverlay()
+        super.onDestroy()
+    }
+
+    private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             val channel = NotificationChannel(
                 channelId,
-                "Elfaria Ekrandagi Hamroh",
+                "Elfaria Suzuvchi Yordamchi",
                 NotificationManager.IMPORTANCE_LOW
             )
-            val nm = getSystemService(NotificationManager::class.java)
             nm.createNotificationChannel(channel)
         }
+    }
 
+    private fun buildNotification(): Notification {
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, channelId)
         } else {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
         }
-
-        val notification = builder
-            .setContentTitle("Elfaria")
-            .setContentText("Sizga hamrohlik qilmoqda...")
-            .setSmallIcon(android.R.drawable.ic_menu_compass)
+        return builder
+            .setContentTitle("Elfaria faol")
+            .setContentText("Sizga ekran ustida hamrohlik qilmoqda")
+            .setSmallIcon(R.drawable.elfaria_character)
             .build()
-
-        startForeground(1001, notification)
     }
 
     private fun showOverlay() {
@@ -112,7 +119,7 @@ class ElfariaOverlayService : Service() {
             WindowManager.LayoutParams.TYPE_PHONE
         }
 
-        val layoutParams = WindowManager.LayoutParams(
+        val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             typeFlag,
@@ -120,113 +127,41 @@ class ElfariaOverlayService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            x = 24
-            y = 260
-        }
-
-        val tvBubble = view.findViewById<TextView>(R.id.tvBubbleText)
-        val tvOutfitTag = view.findViewById<TextView>(R.id.tvElfariaOutfitTag)
-        val ivCharacter = view.findViewById<ImageView>(R.id.ivElfariaCharacter)
-        val btnCopy = view.findViewById<Button>(R.id.btnCopyBubble)
-        val btnTranslate = view.findViewById<Button>(R.id.btnTranslateBubble)
-        val btnFeed = view.findViewById<Button>(R.id.btnFeedOverlay)
-        val btnOutfit = view.findViewById<Button>(R.id.btnOutfitOverlay)
-        val btnLang = view.findViewById<Button>(R.id.btnLangOverlay)
-        val btnHide = view.findViewById<Button>(R.id.btnHideOverlay)
-
-        currentSourceText = store.getLastMessage()
-        tvBubble.text = currentSourceText
-        tvOutfitTag.text = store.getCurrentOutfit()
-        btnLang.text = store.getLangMode()
-
-        startCharacterAnimation(ivCharacter)
-
-        btnCopy.setOnClickListener {
-            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            val clip = ClipData.newPlainText("Elfaria matn", tvBubble.text.toString())
-            clipboard.setPrimaryClip(clip)
-            tvBubble.text = "Matn buferga nusxalandi!"
-            animateTalkBounce(ivCharacter)
-        }
-
-        btnTranslate.setOnClickListener {
-            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            val clipText = clipboard.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.trim()
-            val textToTranslate = if (!clipText.isNullOrEmpty() && clipText != tvBubble.text.toString()) {
-                currentSourceText = clipText
-                clipText
-            } else {
-                currentSourceText
-            }
-            val translated = store.translateOffline(textToTranslate, store.getLangMode())
-            tvBubble.text = translated
-            store.setLastMessage(translated)
-            animateTalkBounce(ivCharacter)
-        }
-
-        btnFeed.setOnClickListener {
-            val msg = store.feed(20)
-            currentSourceText = msg
-            tvBubble.text = msg
-            tvOutfitTag.text = store.getCurrentOutfit()
-            animateTalkBounce(ivCharacter)
-        }
-
-        btnOutfit.setOnClickListener {
-            val next = store.cycleOutfit()
-            val msg = "Siz uchun \"$next\" libosini kiydim."
-            currentSourceText = msg
-            tvBubble.text = msg
-            tvOutfitTag.text = next
-            animateTalkBounce(ivCharacter)
-        }
-
-        btnLang.setOnClickListener {
-            val nextLang = store.cycleLangMode()
-            btnLang.text = nextLang
-            val msg = "Tarjima rejimi: $nextLang"
-            currentSourceText = msg
-            tvBubble.text = msg
-            animateTalkBounce(ivCharacter)
-        }
-
-        btnHide.setOnClickListener {
-            stopSelf()
+            x = 40
+            y = 180
         }
 
         var initialX = 0
         var initialY = 0
-        var touchX = 0f
-        var touchY = 0f
-        var moved = false
+        var initialTouchX = 0f
+        var initialTouchY = 0f
 
-        val dragListener = View.OnTouchListener { _, event ->
+        val charView = view.findViewById<ImageView>(R.id.ivElfariaCharacter)
+        charView?.setOnTouchListener { _, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    initialX = layoutParams.x
-                    initialY = layoutParams.y
-                    touchX = event.rawX
-                    touchY = event.rawY
-                    moved = false
+                    initialX = params.x
+                    initialY = params.y
+                    initialTouchX = event.rawX
+                    initialTouchY = event.rawY
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    val dx = (event.rawX - touchX).toInt()
-                    val dy = (event.rawY - touchY).toInt()
-                    if (abs(dx) > 6 || abs(dy) > 6) moved = true
-                    layoutParams.x = (initialX + dx).coerceAtLeast(0)
-                    layoutParams.y = (initialY + dy).coerceAtLeast(0)
-                    if (view.isAttachedToWindow) {
-                        windowManager.updateViewLayout(view, layoutParams)
+                    params.x = initialX + (event.rawX - initialTouchX).toInt()
+                    params.y = initialY + (event.rawY - initialTouchY).toInt()
+                    try {
+                        windowManager.updateViewLayout(view, params)
+                    } catch (_: Exception) {
                     }
                     true
                 }
                 MotionEvent.ACTION_UP -> {
-                    if (!moved) {
-                        val msg = "Sizni eshitaman! Nimada yordam bera olaman?"
-                        currentSourceText = msg
-                        tvBubble.text = msg
-                        animateTalkBounce(ivCharacter)
+                    val dx = kotlin.math.abs(event.rawX - initialTouchX)
+                    val dy = kotlin.math.abs(event.rawY - initialTouchY)
+                    if (dx < 8f && dy < 8f) {
+                        val greet = "Assalomu alaykum! Quvvat: ${store.getHunger()}%. Sizga qanday yordam bera olaman?"
+                        store.setLastMessage(greet)
+                        bindOverlayViews()
                     }
                     true
                 }
@@ -234,63 +169,98 @@ class ElfariaOverlayService : Service() {
             }
         }
 
-        ivCharacter.setOnTouchListener(dragListener)
-        tvBubble.setOnTouchListener(dragListener)
-
-        windowManager.addView(view, layoutParams)
         overlayView = view
-        params = layoutParams
+        layoutParams = params
+        windowManager.addView(view, params)
+        bindOverlayViews()
     }
 
-    private fun startCharacterAnimation(target: View) {
-        floatAnimator?.cancel()
-        breathAnimatorSet?.cancel()
+    private fun bindOverlayViews() {
+        val view = overlayView ?: return
+        val tvBubble = view.findViewById<TextView>(R.id.tvBubbleText)
+        val tvOutfit = view.findViewById<TextView>(R.id.tvElfariaOutfitTag)
+        val ivChar = view.findViewById<ImageView>(R.id.ivElfariaCharacter)
+        val btnCopy = view.findViewById<Button>(R.id.btnCopyBubble)
+        val btnTranslate = view.findViewById<Button>(R.id.btnTranslateBubble)
+        val btnFeed = view.findViewById<Button>(R.id.btnFeedOverlay)
+        val btnOutfit = view.findViewById<Button>(R.id.btnOutfitOverlay)
+        val btnLang = view.findViewById<Button>(R.id.btnLangOverlay)
+        val btnHide = view.findViewById<Button>(R.id.btnHideOverlay)
 
-        floatAnimator = ValueAnimator.ofFloat(0f, -8f, 0f).apply {
-            duration = 2600L
-            repeatCount = ValueAnimator.INFINITE
-            interpolator = AccelerateDecelerateInterpolator()
-            addUpdateListener { anim ->
-                target.translationY = anim.animatedValue as Float
+        tvBubble?.text = store.getLastMessage()
+        tvOutfit?.text = "${store.emotionEmoji()} ${store.getCurrentOutfit()}"
+        btnLang?.text = store.getLangMode()
+
+        val avatarPath = store.getAvatarPath()
+        if (avatarPath.isNotBlank() && File(avatarPath).exists()) {
+            val bmp = BitmapFactory.decodeFile(avatarPath)
+            if (bmp != null) {
+                ivChar?.setImageBitmap(bmp)
+            } else {
+                ivChar?.setImageResource(R.drawable.elfaria_character)
             }
-            start()
+        } else {
+            ivChar?.setImageResource(R.drawable.elfaria_character)
         }
 
-        val scaleX = ObjectAnimator.ofFloat(target, View.SCALE_X, 1.0f, 1.04f, 1.0f).apply {
-            duration = 2600L
-            repeatCount = ValueAnimator.INFINITE
-            interpolator = AccelerateDecelerateInterpolator()
-        }
-        val scaleY = ObjectAnimator.ofFloat(target, View.SCALE_Y, 1.0f, 1.03f, 1.0f).apply {
-            duration = 2600L
-            repeatCount = ValueAnimator.INFINITE
-            interpolator = AccelerateDecelerateInterpolator()
+        btnCopy?.setOnClickListener {
+            val txt = tvBubble?.text?.toString().orEmpty()
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            cm.setPrimaryClip(ClipData.newPlainText("Elfaria Matn", txt))
+            Toast.makeText(this, "Matn nusxalandi", Toast.LENGTH_SHORT).show()
         }
 
-        breathAnimatorSet = AnimatorSet().apply {
-            playTogether(scaleX, scaleY)
-            start()
+        btnTranslate?.setOnClickListener {
+            val clip = readClipboard()
+            val source = if (clip.isNotBlank()) clip else (tvBubble?.text?.toString() ?: "")
+            val mode = store.getLangMode()
+            val translated = store.translateOffline(source, mode)
+            val resultText = "[$mode] $translated"
+            store.setLastMessage(resultText)
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            cm.setPrimaryClip(ClipData.newPlainText("Elfaria Tarjima", translated))
+            bindOverlayViews()
+            Toast.makeText(this, "Tarjima qilindi va nusxalandi", Toast.LENGTH_SHORT).show()
+        }
+
+        btnFeed?.setOnClickListener {
+            val msg = store.feed(20)
+            bindOverlayViews()
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+        }
+
+        btnOutfit?.setOnClickListener {
+            val next = store.cycleOutfit()
+            bindOverlayViews()
+            Toast.makeText(this, "Libos: $next", Toast.LENGTH_SHORT).show()
+        }
+
+        btnLang?.setOnClickListener {
+            val nextMode = store.cycleLangMode()
+            bindOverlayViews()
+            Toast.makeText(this, "Til: $nextMode", Toast.LENGTH_SHORT).show()
+        }
+
+        btnHide?.setOnClickListener {
+            stopSelf()
         }
     }
 
-    private fun animateTalkBounce(target: View) {
-        val jump = ObjectAnimator.ofFloat(target, View.TRANSLATION_Y, target.translationY, target.translationY - 12f, target.translationY).apply {
-            duration = 360L
-            interpolator = AccelerateDecelerateInterpolator()
-        }
-        jump.start()
+    private fun readClipboard(): String {
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = cm.primaryClip ?: return ""
+        if (clip.itemCount == 0) return ""
+        return clip.getItemAt(0).coerceToText(this)?.toString()?.trim() ?: ""
     }
 
-    override fun onDestroy() {
-        handler.removeCallbacks(idleTicker)
-        floatAnimator?.cancel()
-        breathAnimatorSet?.cancel()
+    private fun removeOverlay() {
         overlayView?.let {
-            if (it.isAttachedToWindow) {
+            try {
                 windowManager.removeView(it)
+            } catch (_: Exception) {
             }
         }
         overlayView = null
-        super.onDestroy()
+        layoutParams = null
     }
 }
