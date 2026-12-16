@@ -1,12 +1,90 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="120dp"
-    android:height="170dp"
-    android:viewportWidth="120"
-    android:viewportHeight="170">
-    <path android:fillColor="#4FC3F7" android:pathData="M25,20 L95,20 L105,150 L15,150 Z" />
-    <path android:fillColor="#F4F6FB" android:pathData="M38,70 L82,70 L94,160 L26,160 Z" />
-    <path android:fillColor="#E5A93C" android:pathData="M36,88 L84,88 L82,102 L38,102 Z" />
-    <path android:fillColor="#FFE0CC" android:pathData="M35,25 C35,12 85,12 85,25 C85,44 74,56 60,58 C46,56 35,44 35,25 Z" />
-    <ellipse cx="48" cy="36" rx="5" ry="6.5" fill="#1976D2" />
-    <ellipse cx="72" cy="36" rx="5" ry="6.5" fill="#1976D2" />
+    android:width="128dp"
+    android:height="168dp"
+    android:viewportWidth="128"
+    android:viewportHeight="168">
+
+    <!-- Yumshoq orqa nur -->
+    <path
+        android:fillColor="#264FC3F7"
+        android:pathData="M64,12 A54,72 0 1,0 64,156 A54,72 0 1,0 64,12 Z" />
+
+    <!-- Uzun moviy soch -->
+    <path
+        android:fillColor="#4FC3F7"
+        android:strokeColor="#1B263B"
+        android:strokeWidth="2.2"
+        android:pathData="M30,44 C20,82 20,126 28,158 C36,148 40,128 42,110 L86,110 C88,128 92,148 100,158 C108,126 108,82 98,44 C88,18 40,18 30,44 Z" />
+
+    <!-- Oq-oltin libos -->
+    <path
+        android:fillColor="#F7F9FC"
+        android:strokeColor="#1B263B"
+        android:strokeWidth="2.2"
+        android:pathData="M44,82 L84,82 L96,162 L32,162 Z" />
+
+    <!-- Oltin kamar va bezak -->
+    <path
+        android:fillColor="#E5A93C"
+        android:strokeColor="#1B263B"
+        android:strokeWidth="1.8"
+        android:pathData="M42,98 L86,98 L84,110 L44,110 Z" />
+    <path
+        android:fillColor="#29B6F6"
+        android:strokeColor="#1B263B"
+        android:strokeWidth="1.6"
+        android:pathData="M64,78 L72,87 L64,97 L56,87 Z" />
+
+    <!-- Bo'yin va yuz -->
+    <rect
+        android:x="57"
+        android:y="66"
+        android:width="14"
+        android:height="15"
+        android:rx="6"
+        android:fillColor="#FFE2D1"
+        android:strokeColor="#1B263B"
+        android:strokeWidth="1.8" />
+    <path
+        android:fillColor="#FFE2D1"
+        android:strokeColor="#1B263B"
+        android:strokeWidth="2"
+        android:pathData="M38,40 C38,22 90,22 90,40 C90,58 79,70 64,72 C49,70 38,58 38,40 Z" />
+
+    <!-- Yonoqdagi mayin qizarish -->
+    <ellipse cx="48" cy="54" rx="5" ry="2.5" fill="#40FF8A80" />
+    <ellipse cx="80" cy="54" rx="5" ry="2.5" fill="#40FF8A80" />
+
+    <!-- Ko'k ko'zlar va yaltiroq nur -->
+    <ellipse cx="52" cy="48" rx="5.5" ry="7.2" fill="#1565C0" />
+    <ellipse cx="76" cy="48" rx="5.5" ry="7.2" fill="#1565C0" />
+    <circle cx="50.2" cy="45.2" r="2.1" fill="#FFFFFF" />
+    <circle cx="74.2" cy="45.2" r="2.1" fill="#FFFFFF" />
+    <circle cx="53.6" cy="50.5" r="1.1" fill="#E1F5FE" />
+    <circle cx="77.6" cy="50.5" r="1.1" fill="#E1F5FE" />
+
+    <!-- Muloyim tabassum -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#8D4A43"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M59,60 Q64,64.5 69,60" />
+
+    <!-- Oldingi kakil -->
+    <path
+        android:fillColor="#81D4FA"
+        android:strokeColor="#1B263B"
+        android:strokeWidth="2"
+        android:pathData="M37,38 C42,18 86,18 91,38 C83,33 76,39 70,33 C64,41 58,33 52,39 C45,33 40,36 37,38 Z" />
+    <path
+        android:fillColor="#81D4FA"
+        android:strokeColor="#1B263B"
+        android:strokeWidth="1.8"
+        android:pathData="M38,38 C33,58 33,84 37,102 C41,90 42,66 43,46 Z" />
+    <path
+        android:fillColor="#81D4FA"
+        android:strokeColor="#1B263B"
+        android:strokeWidth="1.8"
+        android:pathData="M90,38 C95,58 95,84 91,102 C87,90 86,66 85,46 Z" />
 </vector>

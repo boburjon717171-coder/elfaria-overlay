@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:padding="6dp">
+    android:padding="8dp">
 
     <LinearLayout
         android:layout_width="wrap_content"
@@ -21,10 +21,10 @@
             android:id="@+id/tvBubbleText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:maxWidth="180dp"
-            android:text="Assalomu alaykum! Bugun sizga qanday yordam bera olaman?"
+            android:maxWidth="175dp"
+            android:text="Assalomu alaykum! Sizga qanday yordam bera olaman?"
             android:textColor="#FFFFFF"
-            android:textSize="12sp" />
+            android:textSize="11.5sp" />
 
         <Button
             android:id="@+id/btnCopyBubble"
@@ -32,11 +32,11 @@
             android:layout_height="30dp"
             android:layout_marginStart="6dp"
             android:minWidth="0dp"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
+            android:paddingStart="7dp"
+            android:paddingEnd="7dp"
             android:text="Nusxa"
             android:textAllCaps="false"
-            android:textSize="11sp" />
+            android:textSize="10.5sp" />
 
         <Button
             android:id="@+id/btnTranslateBubble"
@@ -44,72 +44,72 @@
             android:layout_height="30dp"
             android:layout_marginStart="4dp"
             android:minWidth="0dp"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
+            android:paddingStart="7dp"
+            android:paddingEnd="7dp"
             android:text="Tarjima"
             android:textAllCaps="false"
-            android:textSize="11sp" />
+            android:textSize="10.5sp" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="5dp"
         android:gravity="center"
         android:orientation="horizontal">
 
         <Button
             android:id="@+id/btnFeedOverlay"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="30dp"
             android:minWidth="0dp"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
+            android:paddingStart="7dp"
+            android:paddingEnd="7dp"
             android:text="Quvvat"
             android:textAllCaps="false"
-            android:textSize="11sp" />
+            android:textSize="10.5sp" />
 
         <Button
             android:id="@+id/btnOutfitOverlay"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="30dp"
             android:layout_marginStart="4dp"
             android:minWidth="0dp"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
+            android:paddingStart="7dp"
+            android:paddingEnd="7dp"
             android:text="Libos"
             android:textAllCaps="false"
-            android:textSize="11sp" />
+            android:textSize="10.5sp" />
 
         <Button
             android:id="@+id/btnLangOverlay"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="30dp"
             android:layout_marginStart="4dp"
             android:minWidth="0dp"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
+            android:paddingStart="7dp"
+            android:paddingEnd="7dp"
             android:text="UZ->EN"
             android:textAllCaps="false"
-            android:textSize="11sp" />
+            android:textSize="10.5sp" />
 
         <Button
             android:id="@+id/btnHideOverlay"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="30dp"
             android:layout_marginStart="4dp"
             android:minWidth="0dp"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
+            android:paddingStart="7dp"
+            android:paddingEnd="7dp"
             android:text="Yashir"
             android:textAllCaps="false"
-            android:textSize="11sp" />
+            android:textSize="10.5sp" />
     </LinearLayout>
 
     <ImageView
         android:id="@+id/ivElfariaCharacter"
-        android:layout_width="110dp"
-        android:layout_height="165dp"
+        android:layout_width="112dp"
+        android:layout_height="152dp"
         android:layout_marginTop="6dp"
         android:contentDescription="Elfaria anime qiz"
         android:scaleType="fitCenter"
@@ -127,5 +127,5 @@
         android:paddingBottom="2dp"
         android:text="Oq-oltin libos"
         android:textColor="#FFFFFF"
-        android:textSize="11sp" />
+        android:textSize="10.5sp" />
 </LinearLayout>
