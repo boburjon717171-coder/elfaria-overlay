@@ -1,5 +1,8 @@
 package com.elfaria.app
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -56,18 +59,18 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     startService(serviceIntent)
                 }
-                appendLog("Elfaria ekran ustiga chiqarildi!")
+                appendLog("Elfaria ekran ustiga chiqarildi! Sizga hamrohlik qilishga tayyor.")
             }
         }
 
         btnFeed.setOnClickListener {
-            appendLog(store.feed(30))
+            appendLog(store.feed(25))
             updateSummary()
         }
 
         btnChangeOutfit.setOnClickListener {
             val next = store.cycleOutfit()
-            appendLog("Kiyim almashtirildi: $next")
+            appendLog("Siz uchun \"$next\" libosi tanlandi.")
             updateSummary()
         }
 
@@ -80,6 +83,8 @@ class MainActivity : AppCompatActivity() {
             if (cmd.isNotBlank()) {
                 val result = store.runCommand(cmd)
                 appendLog("> $cmd\n$result")
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("Elfaria natija", result))
                 etCommand.text.clear()
                 updateSummary()
             }
@@ -95,7 +100,7 @@ class MainActivity : AppCompatActivity() {
     private fun updateSummary() {
         val outfitsText = store.getOutfits().joinToString(", ")
         tvStatusSummary.text =
-            "Qahramon: Elfaria ${store.emotionEmoji()} | Kiyim: ${store.getCurrentOutfit()} | " +
+            "Qahramon: Elfaria ${store.emotionEmoji()} | Libos: ${store.getCurrentOutfit()} | Tarjima: ${store.getLangMode()}\n" +
             "Quvvat: ${store.getHunger()}% | Garderob: $outfitsText"
     }
 
