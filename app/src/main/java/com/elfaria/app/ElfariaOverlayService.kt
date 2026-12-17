@@ -19,6 +19,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import java.io.File
@@ -32,13 +33,13 @@ class ElfariaOverlayService : Service() {
     private val dialogueLines = listOf(
         "Assalomu alaykum! Sizga qanday yordam bera olaman?",
         "Men sizning yoningizdaman, bemalol ishlaringizni davom ettiring.",
-        "Bugun juda chiroyli kayfiyatdasiz, sizga hamrohlik qilishdan xursandman.",
         "Muhim havola yoki kunlik yozuv bo'lsa, 'Saqlash' tugmasini bosing.",
         "Kerakli matnni nusxalash uchun 'Nusxa' tugmasidan foydalanishingiz mumkin.",
         "Libos yoki quvvatni yangilasangiz, men yanada tetik bo'laman!"
     )
 
     private var lineIndex = 0
+    private var menuExpanded = false
 
     private lateinit var windowManager: WindowManager
     private lateinit var store: ElfariaStateStore
@@ -65,7 +66,6 @@ class ElfariaOverlayService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        nextLine()
         if (overlayView == null) {
             showOverlay()
         }
@@ -99,7 +99,7 @@ class ElfariaOverlayService : Service() {
         }
         return builder
             .setContentTitle("Elfaria faol")
-            .setContentText(store.getLastMessage())
+            .setContentText("Menyuni ochish uchun Elfaria ustiga bosing")
             .setSmallIcon(R.drawable.elfaria_character)
             .build()
     }
@@ -126,7 +126,7 @@ class ElfariaOverlayService : Service() {
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             x = 40
-            y = 200
+            y = 220
         }
 
         var initialX = 0
@@ -169,7 +169,10 @@ class ElfariaOverlayService : Service() {
                     val movedX = abs(event.rawX - initialTouchX)
                     val movedY = abs(event.rawY - initialTouchY)
                     if (movedX < 8f && movedY < 8f) {
-                        nextLine()
+                        menuExpanded = !menuExpanded
+                        if (menuExpanded) {
+                            nextLine()
+                        }
                         bindOverlayViews()
                     }
                     true
@@ -196,6 +199,14 @@ class ElfariaOverlayService : Service() {
         val btnSave = view.findViewById<Button>(R.id.btnLangOverlay)
         val btnHide = view.findViewById<Button>(R.id.btnHideOverlay)
 
+        val bubbleBar = tvBubble?.parent as? LinearLayout
+        val actionBar = btnFeed?.parent as? LinearLayout
+
+        val panelVisibility = if (menuExpanded) View.VISIBLE else View.GONE
+        bubbleBar?.visibility = panelVisibility
+        actionBar?.visibility = panelVisibility
+        tvOutfit?.visibility = panelVisibility
+
         tvBubble?.text = store.getLastMessage()
         tvOutfit?.text = "${store.emotionEmoji()} ${store.getCurrentOutfit()}"
         btnSave?.text = "Saqlash"
@@ -220,11 +231,8 @@ class ElfariaOverlayService : Service() {
         }
 
         btnTranslate?.setOnClickListener {
-            val target = readClipboard().ifBlank { tvBubble?.text?.toString().orEmpty() }
-            val result = store.runCommand(target)
             nextLine()
             bindOverlayViews()
-            Toast.makeText(this, result, Toast.LENGTH_SHORT).show()
         }
 
         btnFeed?.setOnClickListener {
