@@ -10,40 +10,59 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Yuqori Holat Kartochkasi -->
+        <!-- Yuqori Kartochka (Rasm + Holat) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="#171F36"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="ELFARIA 3D"
-                android:textColor="#FFFFFF"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="3D suzuvchi hamroh, havolalar va kunlik yozuvlar"
-                android:textColor="#9DB0D8"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/tvStatusSummary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+            <ImageView
+                android:id="@+id/ivHeaderElfaria"
+                android:layout_width="86dp"
+                android:layout_height="112dp"
                 android:background="#101627"
-                android:padding="12dp"
-                android:text="Yuklanmoqda..."
-                android:textColor="#E9F0FF"
-                android:textSize="13.5sp" />
+                android:contentDescription="Elfaria rasmi"
+                android:padding="4dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/elfaria_character" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ELFARIA"
+                    android:textColor="#FFFFFF"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Suzuvchi hamroh, havolalar va kunlik yozuvlar"
+                    android:textColor="#9DB0D8"
+                    android:textSize="12.5sp" />
+
+                <TextView
+                    android:id="@+id/tvStatusSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="#101627"
+                    android:padding="10dp"
+                    android:text="Yuklanmoqda..."
+                    android:textColor="#E9F0FF"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Personaj Boshqaruvi -->
@@ -118,7 +137,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Tezkor Saqlash (Havola va Kunlik Yozuvlar) -->
+        <!-- Tezkor Saqlash -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -196,7 +215,7 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
-        <!-- Saqlangan Havolalar (Qayta olish uchun) -->
+        <!-- Saqlangan Havolalar -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -208,7 +227,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Saqlangan havolalar (bosib oling)"
+                android:text="Saqlangan havolalar (bosib qayta oling)"
                 android:textColor="#FFFFFF"
                 android:textSize="15.5sp"
                 android:textStyle="bold" />
@@ -221,7 +240,7 @@
                 android:orientation="vertical" />
         </LinearLayout>
 
-        <!-- Kunlik Yozuvlar (Qayta olish uchun) -->
+        <!-- Kunlik Yozuvlar -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -233,7 +252,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Kunlik yozuvlar (bosib oling)"
+                android:text="Kunlik yozuvlar (bosib qayta oling)"
                 android:textColor="#FFFFFF"
                 android:textSize="15.5sp"
                 android:textStyle="bold" />

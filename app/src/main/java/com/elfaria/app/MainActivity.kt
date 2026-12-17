@@ -1,10 +1,8 @@
 package com.elfaria.app
 
 import android.app.Activity
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -13,6 +11,7 @@ import android.provider.Settings
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -26,6 +25,7 @@ class MainActivity : AppCompatActivity() {
     private val requestGalleryCode = 1002
 
     private lateinit var store: ElfariaStateStore
+    private lateinit var ivHeaderElfaria: ImageView
     private lateinit var tvStatusSummary: TextView
     private lateinit var etCommand: EditText
     private lateinit var tvActivePreview: TextView
@@ -38,6 +38,7 @@ class MainActivity : AppCompatActivity() {
 
         store = ElfariaStateStore(this)
 
+        ivHeaderElfaria = findViewById(R.id.ivHeaderElfaria)
         tvStatusSummary = findViewById(R.id.tvStatusSummary)
         etCommand = findViewById(R.id.etCommand)
         tvActivePreview = findViewById(R.id.tvActivePreview)
@@ -140,7 +141,7 @@ class MainActivity : AppCompatActivity() {
                 val savedPath = saveUriToInternalAvatar(uri)
                 if (savedPath != null) {
                     store.setAvatarPath(savedPath)
-                    val msg = "Elfaria 3D uchun haqiqiy rasm saqlandi!"
+                    val msg = "Elfaria uchun yangi rasm saqlandi!"
                     toast(msg)
                     refreshUI(msg)
                     notifyOverlay()
@@ -191,7 +192,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             startService(intent)
         }
-        val msg = "Elfaria 3D ekran ustiga chiqarildi! Sizga hamrohlik qilishga tayyor."
+        val msg = "Elfaria ekran ustiga chiqarildi!"
         store.setLastMessage(msg)
         refreshUI(msg)
     }
@@ -211,9 +212,7 @@ class MainActivity : AppCompatActivity() {
         val cleanValue = itemText.replace(Regex("^\\[[^\\]]+\\]\\s*"), "")
         etCommand.setText(cleanValue)
         tvActivePreview.text = "Qayta olindi:\n$cleanValue"
-        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("Elfaria Yozuv", cleanValue))
-        toast("Yozuv qayta olindi va nusxalandi")
+        toast("Yozuv maydonga qayta olindi")
     }
 
     private fun populateList(container: LinearLayout, items: List<String>) {
@@ -245,15 +244,24 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshUI(latestEvent: String? = null) {
-        val avatarStatus = if (store.getAvatarPath().isNotBlank() && File(store.getAvatarPath()).exists()) {
-            "Haqiqiy rasm ulangan"
+        val avatarPath = store.getAvatarPath()
+        val hasCustomAvatar = avatarPath.isNotBlank() && File(avatarPath).exists()
+        if (hasCustomAvatar) {
+            val bmp = BitmapFactory.decodeFile(avatarPath)
+            if (bmp != null) {
+                ivHeaderElfaria.setImageBitmap(bmp)
+            } else {
+                ivHeaderElfaria.setImageResource(R.drawable.elfaria_character)
+            }
         } else {
-            "Standart 3D obraz"
+            ivHeaderElfaria.setImageResource(R.drawable.elfaria_character)
         }
+
+        val avatarStatus = if (hasCustomAvatar) "Haqiqiy rasm ulangan" else "Standart rasm ulangan"
 
         tvStatusSummary.text =
             "Holat: ${store.emotionEmoji()} ${store.getMood()} | Quvvat: ${store.getHunger()}%\n" +
-            "Libos: ${store.getCurrentOutfit()} | Tasvir: $avatarStatus"
+            "Libos: ${store.getCurrentOutfit()} | $avatarStatus"
 
         if (!latestEvent.isNullOrBlank()) {
             tvActivePreview.text = latestEvent
@@ -265,5 +273,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun toast(msg: String) {
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-    }
+    cd ~/elfaria-app
+cat << 'EOF' >> app/src/main/java/com/elfaria/app/MainActivity.kt
 }
